@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Lesklok</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: rgba(23, 33, 54, .82);
+      --muted: #9eacc4;
+      --text: #f5f7fb;
+      --accent: #73e0c1;
+      --accent2: #78a9ff;
+      --line: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 18px 40px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(65,118,195,.25), transparent 35%),
+        radial-gradient(ellipse at 88% 18%, rgba(67,205,170,.15), transparent 32%),
+        var(--bg);
+      display: flex; justify-content: center;
+    }
+    .app { width: min(920px, 100%); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:.2px; font-size:18px; }
+    .logo { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; color:#081b1a; background:linear-gradient(135deg,var(--accent),#a1f2d9); font-size:22px; box-shadow:0 8px 25px rgba(80,220,180,.2); }
+    .live { color:#b9c7d9; font-size:13px; display:flex; align-items:center; gap:8px; }
+    .dot { width:8px; height:8px; background:var(--accent); border-radius:50%; box-shadow:0 0 12px var(--accent); }
+    .hero {
+      background:linear-gradient(145deg, rgba(28,43,68,.94), rgba(17,27,45,.94));
+      border:1px solid var(--line); border-radius:28px; padding:clamp(25px,5vw,48px);
+      box-shadow:0 25px 80px rgba(0,0,0,.25); text-align:center; position:relative; overflow:hidden;
+    }
+    .hero:before { content:""; position:absolute; width:300px; height:300px; border-radius:50%; background:rgba(115,224,193,.06); filter:blur(3px); top:-210px; right:-80px; }
+    .eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:700; }
+    h1 { margin:12px 0 6px; font-size:clamp(25px,4vw,36px); letter-spacing:-1px; }
+    .subtitle { color:var(--muted); margin:0; font-size:15px; }
+    .timer { display:flex; justify-content:center; gap:clamp(7px,2vw,18px); margin:34px 0 24px; }
+    .time-unit { min-width:0; width:clamp(76px,17vw,132px); padding:17px 8px 14px; border-radius:18px; background:rgba(7,14,27,.45); border:1px solid rgba(255,255,255,.07); }
+    .number { display:block; font-variant-numeric:tabular-nums; font-size:clamp(38px,8vw,68px); font-weight:800; letter-spacing:-3px; line-height:1.05; }
+    .unit-label { display:block; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:1.5px; margin-top:9px; }
+    .colon { align-self:center; font-size:clamp(30px,6vw,48px); color:#71809a; font-weight:300; margin-top:-17px; }
+    .progress-wrap { max-width:540px; margin:0 auto; text-align:left; }
+    .progress-meta { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12px; margin-bottom:9px; }
+    .track { height:8px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .5s linear; }
+    .below { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:17px; }
+    .info { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:19px 21px; }
+    .info-label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:1.3px; font-weight:700; }
+    .info-main { font-size:20px; font-weight:750; margin-top:8px; }
+    .info-sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .schedule { margin-top:25px; background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:22px; }
+    .schedule-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px; }
+    h2 { font-size:17px; margin:0; }
+    .today { color:var(--muted); font-size:12px; }
+    .items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 13px; border-radius:12px; background:rgba(255,255,255,.035); border:1px solid transparent; }
+    .item.active { background:rgba(115,224,193,.1); border-color:rgba(115,224,193,.42); }
+    .item.done { opacity:.48; }
+    .event { font-size:13px; font-weight:650; }
+    .time { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .item.active .time { color:var(--accent); }
+    footer { color:#72819a; text-align:center; font-size:11px; margin-top:19px; line-height:1.6; }
+    @media (max-width:560px) {
+      body { padding:18px 12px 30px; }
+      header { margin-bottom:17px; }
+      .hero { border-radius:22px; padding:27px 14px; }
+      .timer { margin:27px 0 22px; }
+      .time-unit { padding:14px 4px 12px; border-radius:14px; }
+      .below { grid-template-columns:1fr; gap:9px; }
+      .info { padding:15px 17px; }
+      .items { grid-template-columns:1fr; }
+      .schedule { padding:18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><div class="logo">◷</div><span>Lesklok</span></div>
+      <div class="live"><span class="dot"></span><span id="clock">--:--:--</span> · live</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow" id="status">Schooldag</div>
+      <h1 id="currentEvent">Laden…</h1>
+      <p class="subtitle" id="untilText">Aftellen tot het einde</p>
+      <div class="timer" aria-label="Resterende tijd">
+        <div class="time-unit"><span class="number" id="hours">00</span><span class="unit-label">Uur</span></div>
+        <span class="colon">:</span>
+        <div class="time-unit"><span class="number" id="minutes">00</span><span class="unit-label">Minuten</span></div>
+        <span class="colon">:</span>
+        <div class="time-unit"><span class="number" id="seconds">00</span><span class="unit-label">Seconden</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-meta"><span id="progressLabel">Voortgang van dit blok</span><span id="percent">0%</span></div>
+        <div class="track"><div class="fill" id="progress"></div></div>
+      </div>
+    </section>
+
+    <section class="below">
+      <div class="info"><div class="info-label">Einde van dit blok</div><div class="info-main" id="endTime">--:--</div><div class="info-sub" id="endName">Volgende belmoment</div></div>
+      <div class="info"><div class="info-label">Daarna</div><div class="info-main" id="nextEvent">—</div><div class="info-sub" id="nextTime">—</div></div>
+    </section>
+
+    <section class="schedule">
+      <div class="schedule-head"><h2>Dagindeling</h2><span class="today" id="dateLabel"></span></div>
+      <div class="items" id="schedule"></div>
+    </section>
+    <footer>De klok loopt automatisch mee met de tijd op je toestel.<br>De eerste les is ingesteld vanaf 08:30.</footer>
+  </main>
+
+<script>
+  // Dagrooster: de einduren blijven hetzelfde, alleen het aantal lesuren verschilt.
+  const allBlocks = [
+    { name: "Lesuur 1", start: "08:30", end: "09:20", kind: "lesson" },
+    { name: "Lesuur 2", start: "09:20", end: "10:10", kind: "lesson" },
+    { name: "Voormiddagpauze", start: "10:10", end: "10:25", kind: "break" },
+    { name: "Lesuur 3", start: "10:25", end: "11:15", kind: "lesson" },
+    { name: "Lesuur 4", start: "11:15", end: "12:05", kind: "lesson" },
+    { name: "Middagpauze", start: "12:05", end: "13:00", kind: "break" },
+    { name: "Lesuur 5", start: "13:00", end: "13:50", kind: "lesson" },
+    { name: "Lesuur 6", start: "13:50", end: "14:40", kind: "lesson" },
+    { name: "Namiddagpauze", start: "14:40", end: "14:50", kind: "break" },
+    { name: "Lesuur 7", start: "14:50", end: "15:40", kind: "lesson" },
+    { name: "Lesuur 8", start: "15:40", end: "16:40", kind: "lesson" }
+  ];
+  const lessonsPerDay = { 1: 7, 2: 6, 3: 4, 4: 8, 5: 7 }; // ma=1 ... vr=5
+  const toMinutes = s => { const [h,m] = s.split(":").map(Number); return h*60+m; };
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,"0");
+  let renderedDay = null;
+  let blocks = [];
+
+  function getBlocksForDay(day) {
+    const lessonCount = lessonsPerDay[day];
+    if (!lessonCount) return [];
+    return allBlocks.filter(b => {
+      if (b.kind === "lesson") return Number(b.name.replace("Lesuur ","")) <= lessonCount;
+      // Pauzes verschijnen alleen als er na de pauze nog een lesuur volgt.
+      if (b.name === "Voormiddagpauze") return lessonCount >= 3;
+      if (b.name === "Middagpauze") return lessonCount >= 5;
+      if (b.name === "Namiddagpauze") return lessonCount >= 7;
+      return false;
+    });
+  }
+
+  function renderSchedule(day) {
+    blocks = getBlocksForDay(day);
+    schedule.innerHTML = "";
+    blocks.forEach((b,i) => {
+      const el = document.createElement("div");
+      el.className = "item";
+      el.id = "block-" + i;
+      el.innerHTML = `<span class="event">${b.kind === "break" ? "☕ " : "📚 "}${b.name}</span><span class="time">${b.start} – ${b.end}</span>`;
+      schedule.appendChild(el);
+    });
+    renderedDay = day;
+  }
+
+  function setTimer(total) {
+    const h = Math.floor(total/3600), m = Math.floor((total%3600)/60), s = total%60;
+    $("hours").textContent = pad(h);
+    $("minutes").textContent = pad(m);
+    $("seconds").textContent = pad(s);
+  }
+
+  function tick() {
+    const now = new Date();
+    const day = now.getDay(); // zondag=0, maandag=1, ...
+    const nowMins = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+    $("clock").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    $("dateLabel").textContent = new Intl.DateTimeFormat("nl-BE",{weekday:"long",day:"numeric",month:"long"}).format(now);
+
+    if (renderedDay !== day) renderSchedule(day);
+
+    // In het weekend telt de klok af naar maandag 08:30.
+    if (day === 0 || day === 6) {
+      const monday = new Date(now);
+      const daysUntilMonday = day === 6 ? 2 : 1;
+      monday.setDate(now.getDate() + daysUntilMonday);
+      monday.setHours(8,30,0,0);
+      const secondsLeft = Math.max(0, Math.floor((monday-now)/1000));
+      $("status").textContent = "Weekendmodus 🌿";
+      $("currentEvent").textContent = "Geniet van je weekend!";
+      $("untilText").textContent = "Aftellen tot de start van de eerste les op maandag";
+      setTimer(secondsLeft);
+      $("endTime").textContent = "08:30";
+      $("endName").textContent = "Start lesuur 1 op maandag";
+      $("nextEvent").textContent = "Lesuur 1";
+      $("nextTime").textContent = "Maandag om 08:30";
+      $("progress").style.width = "0%";
+      $("percent").textContent = "0%";
+      $("progressLabel").textContent = "Tot de volgende schoolweek";
+      return;
+    }
+
+    let index = blocks.findIndex(b => nowMins >= toMinutes(b.start) && nowMins < toMinutes(b.end));
+    blocks.forEach((b,i) => {
+      const el = $("block-"+i);
+      el.classList.toggle("active", i === index);
+      el.classList.toggle("done", nowMins >= toMinutes(b.end));
+    });
+
+    if (index === -1) {
+      const next = blocks.find(b => nowMins < toMinutes(b.start));
+      if (next) {
+        $("status").textContent = "Voor de volgende les";
+        $("currentEvent").textContent = "Even pauze";
+        $("untilText").textContent = `Tot ${next.name.toLowerCase()} begint`;
+        const left = Math.max(0, Math.floor(toMinutes(next.start)*60-nowMins*60));
+        setTimer(left);
+        $("endTime").textContent = next.start;
+        $("endName").textContent = "Start van " + next.name.toLowerCase();
+        $("nextEvent").textContent = next.name;
+        $("nextTime").textContent = "Begint om " + next.start;
+        $("progress").style.width = "0%"; $("percent").textContent = "0%";
+        $("progressLabel").textContent = "Wachten op het volgende blok";
+      } else {
+        const lastLesson = lessonsPerDay[day];
+        $("status").textContent = "Schooldag afgerond";
+        $("currentEvent").textContent = "Je bent klaar! 🎉";
+        $("untilText").textContent = `Alle ${lastLesson} lesuren van vandaag zijn voorbij.`;
+        setTimer(0);
+        const finalEnd = allBlocks.find(b => b.name === `Lesuur ${lastLesson}`).end;
+        $("endTime").textContent = finalEnd;
+        $("endName").textContent = "Einde van de schooldag";
+        $("nextEvent").textContent = "Naar huis";
+        $("nextTime").textContent = "Tot de volgende schooldag!";
+        $("progress").style.width = "100%"; $("percent").textContent = "100%";
+        $("progressLabel").textContent = "Schooldag voltooid";
+      }
+      return;
+    }
+
+    const block = blocks[index];
+    const remaining = Math.max(0, Math.floor(toMinutes(block.end)*60-nowMins*60));
+    setTimer(remaining);
+    $("status").textContent = block.kind === "break" ? "Pauzemodus ☕" : "Je bent nu bezig met";
+    $("currentEvent").textContent = block.name;
+    $("untilText").textContent = block.kind === "break" ? "Nog even opladen tot de les begint" : "Nog even volhouden tot de bel gaat";
+    $("endTime").textContent = block.end;
+    $("endName").textContent = "Einde " + block.name.toLowerCase();
+    const next = blocks[index+1];
+    $("nextEvent").textContent = next ? next.name : "Schooldag afgerond";
+    $("nextTime").textContent = next ? "Begint om " + next.start : "Om " + block.end;
+    const elapsed = nowMins-toMinutes(block.start);
+    const duration = toMinutes(block.end)-toMinutes(block.start);
+    const pct = Math.max(0,Math.min(100,elapsed/duration*100));
+    $("progress").style.width = pct + "%";
+    $("percent").textContent = Math.floor(pct) + "%";
+    $("progressLabel").textContent = "Voortgang van dit blok";
+  }
+
+  tick();
+  setInterval(tick, 250);
+</script>
+</body>
+</html>
